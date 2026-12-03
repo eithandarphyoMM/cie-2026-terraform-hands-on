@@ -70,63 +70,11 @@ source "amazon-ebs" "customer-profile" {
   }
 }
 
-source "amazon-ebs" "account" {
-  ami_name      = "${var.owner}-${local.services["account"].ami_prefix}-{{timestamp}}"
-  region        = var.aws_region
-  instance_type = var.aws_instance_type
-
-  source_ami_filter {
-    filters = {
-      virtualization-type = "hvm"
-      name                = "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"
-      root-device-type    = "ebs"
-    }
-    owners      = ["099720109477"]
-    most_recent = true
-  }
-
-  communicator = "ssh"
-  ssh_username = "ubuntu"
-
-  tags = {
-    Name    = "${var.owner}-${local.services["account"].ami_prefix}"
-    Service = local.services["account"].service_name
-    Owner   = var.owner
-  }
-}
-
-source "amazon-ebs" "statement" {
-  ami_name      = "${var.owner}-${local.services["statement"].ami_prefix}-{{timestamp}}"
-  region        = var.aws_region
-  instance_type = var.aws_instance_type
-
-  source_ami_filter {
-    filters = {
-      virtualization-type = "hvm"
-      name                = "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"
-      root-device-type    = "ebs"
-    }
-    owners      = ["099720109477"]
-    most_recent = true
-  }
-
-  communicator = "ssh"
-  ssh_username = "ubuntu"
-
-  tags = {
-    Name    = "${var.owner}-${local.services["statement"].ami_prefix}"
-    Service = local.services["statement"].service_name
-    Owner   = var.owner
-  }
-}
-
 build {
   name = "fake-services"
 
   sources = [
     "source.amazon-ebs.customer-profile",
-    "source.amazon-ebs.account",
-    "source.amazon-ebs.statement",
   ]
 
   provisioner "file" {
